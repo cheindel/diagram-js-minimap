@@ -11,7 +11,7 @@ A minimap for diagram-js.
 
 * See the whole diagram in the minimap
 * Highlight current viewport
-* Click/drag/scroll the minimap to navigate the diagram
+* Tap or drag the minimap with touch, drag with the mouse, or use the mouse wheel to navigate the diagram
 * Optimized to not impact modeling performance
 
 ## Usage

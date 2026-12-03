@@ -1,6 +1,6 @@
 {
   "name": "diagram-js-minimap",
-  "version": "5.6.0",
+  "version": "5.6.0-touch.1",
   "description": "A minimap for diagram-js",
   "main": "dist/index.js",
   "module": "dist/index.esm.js",
@@ -20,7 +20,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git@github.com:bpmn-io/diagram-js-minimap.git"
+    "url": "https://github.com/cheindel/diagram-js-minimap.git"
   },
   "keywords": [
     "diagram-js",

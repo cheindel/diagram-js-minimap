@@ -18,7 +18,7 @@ import {
 } from '../TestHelper';
 
 import { expect } from 'chai';
-import { spy } from 'sinon';
+import { spy, stub } from 'sinon';
 
 import minimapModule from '../../lib';
 import customRendererModule from './marker-renderer';
@@ -502,7 +502,7 @@ describe('minimap', function() {
   });
 
 
-  describe('mousemove', function() {
+  describe('pointer navigation', function() {
 
     beforeEach(bootstrapDiagram({
       modules: viewerModules,
@@ -511,24 +511,80 @@ describe('minimap', function() {
       }
     }));
 
-    it('should change viewbox on mousemove', inject(function(eventBus, minimap) {
+    beforeEach(inject(function(minimap) {
 
-      // given
-      var svg = minimap._svg;
+      // Synthetic pointer events do not register an active pointer in the browser.
+      stub(minimap._parent, 'setPointerCapture');
+    }));
 
+
+    it('should drag the diagram with the mouse', inject(function(eventBus, minimap) {
       var listener = spy();
 
       eventBus.on('canvas.viewbox.changing', listener);
 
-      // when
-      triggerMouseEvent('mousedown', svg);
-      triggerMouseEvent('mousemove', svg);
-      triggerMouseEvent('mousemove', svg);
+      triggerPointerEvent('pointerdown', minimap._svg, { pointerType: 'mouse' });
+      triggerPointerEvent('pointermove', minimap._parent, { pointerType: 'mouse', clientX: 90 });
+      triggerPointerEvent('pointermove', minimap._parent, { pointerType: 'mouse', clientX: 100 });
+      triggerPointerEvent('pointerup', minimap._parent, { pointerType: 'mouse', clientX: 100 });
 
-      // then
-      // 1 mousedown + 2 mousemove
+      // The initial click centers the viewbox, followed by two moves.
       expect(listener).to.have.been.calledThrice;
+    }));
 
+
+    it('should move the viewbox continuously during a touch drag', inject(function(canvas, minimap) {
+      var initialX = canvas.viewbox().x;
+
+      triggerPointerEvent('pointerdown', minimap._viewportDom);
+      expect(canvas.viewbox().x).to.equal(initialX);
+
+      triggerPointerEvent('pointermove', minimap._parent, { clientX: 100 });
+      var movedX = canvas.viewbox().x;
+
+      expect(movedX).to.be.greaterThan(initialX);
+
+      triggerPointerEvent('pointermove', minimap._parent, { clientX: 120 });
+      expect(canvas.viewbox().x).to.be.greaterThan(movedX);
+
+      triggerPointerEvent('pointerup', minimap._parent, { clientX: 120 });
+      var releasedX = canvas.viewbox().x;
+
+      triggerPointerEvent('pointermove', minimap._parent, { clientX: 140 });
+      expect(canvas.viewbox().x).to.equal(releasedX);
+    }));
+
+
+    it('should still center the viewbox with a tap', inject(function(eventBus, minimap) {
+      var listener = spy();
+
+      eventBus.on('canvas.viewbox.changing', listener);
+
+      triggerPointerEvent('pointerdown', minimap._viewportDom);
+      triggerPointerEvent('pointerup', minimap._parent);
+
+      expect(listener).to.have.been.calledOnce;
+    }));
+
+
+    it('should ignore a second finger and reset after cancellation', inject(function(eventBus, minimap) {
+      var listener = spy();
+
+      eventBus.on('canvas.viewbox.changing', listener);
+
+      triggerPointerEvent('pointerdown', minimap._viewportDom);
+      triggerPointerEvent('pointerdown', minimap._svg, { isPrimary: false, pointerId: 2 });
+      triggerPointerEvent('pointermove', minimap._parent, { isPrimary: false, pointerId: 2, clientX: 100 });
+      triggerPointerEvent('pointercancel', minimap._parent);
+      triggerPointerEvent('pointermove', minimap._parent, { clientX: 120 });
+
+      expect(listener).not.to.have.been.called;
+
+      triggerPointerEvent('pointerdown', minimap._viewportDom, { pointerId: 3 });
+      triggerPointerEvent('pointermove', minimap._parent, { pointerId: 3, clientX: 100 });
+      triggerPointerEvent('pointerup', minimap._parent, { pointerId: 3, clientX: 100 });
+
+      expect(listener).to.have.been.calledOnce;
     }));
 
   });
@@ -669,12 +725,17 @@ function random(start, end) {
   return Math.round(Math.random() * (end - start) + start);
 }
 
-function triggerMouseEvent(type, gfx) {
-  var event = document.createEvent('MouseEvent');
-
-  event.initMouseEvent(type, true, true, window, 0, 0, 0, 80, 20, false, false, false, false, 0, null);
-
-  return gfx.dispatchEvent(event);
+function triggerPointerEvent(type, target, options) {
+  target.dispatchEvent(new PointerEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    pointerType: 'touch',
+    isPrimary: true,
+    pointerId: 1,
+    clientX: 80,
+    clientY: 20,
+    ...options
+  }));
 }
 
 function expectMinimapShapeToExist(id) {
