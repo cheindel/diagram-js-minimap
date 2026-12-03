@@ -567,6 +567,16 @@ describe('minimap', function() {
     }));
 
 
+    it('should navigate when a touch lands on the map background', inject(function(canvas, minimap) {
+      var initialX = canvas.viewbox().x;
+
+      triggerPointerEvent('pointerdown', minimap._map);
+      triggerPointerEvent('pointerup', minimap._parent);
+
+      expect(canvas.viewbox().x).not.to.equal(initialX);
+    }));
+
+
     it('should ignore a second finger and reset after cancellation', inject(function(eventBus, minimap) {
       var listener = spy();
 
