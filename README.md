@@ -12,6 +12,7 @@ A minimap for diagram-js.
 * See the whole diagram in the minimap
 * Highlight current viewport
 * Tap or drag the minimap with touch, drag with the mouse, or use the mouse wheel to navigate the diagram
+* Optional zoom slider with the current diagram zoom as a percentage
 * Optimized to not impact modeling performance
 
 ## Usage
@@ -51,11 +52,16 @@ var bpmnModeler = new BpmnModeler({
   minimap: {
     open: true,             // open the minimap by default (default: false)
     debounceDelay: 100,     // batch element updates within this delay, in ms (default: 100)
-    debounceSkipDelay: 2000 // force a refresh at least every this delay, in ms (default: 2000)
+    debounceSkipDelay: 2000, // force a refresh at least every this delay, in ms (default: 2000)
+    zoomSlider: true        // show the zoom slider when the minimap is open (default: false)
   }
 });
 ```
 
+
+The slider changes the main diagram zoom around the center of the canvas and
+reflects zoom changes from other controls. It defaults to 20–400%. To configure
+the range, set `zoomSlider: { min: 0.1, max: 5 }` for 10–500%, for example.
 
 ## License
 

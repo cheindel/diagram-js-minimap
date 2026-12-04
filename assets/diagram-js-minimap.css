@@ -119,6 +119,34 @@
   pointer-events: none;
 }
 
+.djs-minimap .zoom-slider {
+  display: none;
+}
+
+.djs-minimap.open .zoom-slider {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.5rem 0.3rem;
+  background: var(--bio-surface);
+}
+
+.djs-minimap .zoom-slider input {
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  min-block-size: 1.65rem;
+  touch-action: none;
+}
+
+.djs-minimap .zoom-slider span {
+  min-inline-size: 4ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
 .djs-minimap .cursor-crosshair {
   cursor: crosshair;
 }

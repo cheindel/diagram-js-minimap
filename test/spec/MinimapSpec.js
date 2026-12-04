@@ -426,6 +426,77 @@ describe('minimap', function() {
   });
 
 
+  describe('zoom slider', function() {
+
+    describe('default', function() {
+
+      beforeEach(bootstrapDiagram({
+        modules: viewerModules,
+        minimap: { open: true }
+      }));
+
+      it('should be opt-in', inject(function(minimap) {
+        expect(domQuery('.zoom-slider', minimap._parent)).to.be.null;
+      }));
+
+    });
+
+    describe('enabled', function() {
+
+      beforeEach(bootstrapDiagram({
+        modules: viewerModules,
+        minimap: { zoomSlider: { min: 0.1, max: 5 } }
+      }));
+
+      it('should appear only when open and update each time it opens', inject(function(minimap, canvas) {
+        var slider = domQuery('input[type="range"]', minimap._parent);
+
+        expect(slider.getClientRects().length).to.equal(0);
+        expect(slider.min).to.equal('10');
+        expect(slider.max).to.equal('500');
+
+        canvas.zoom(0.65);
+        minimap.open();
+
+        expect(slider.getClientRects().length).to.be.greaterThan(0);
+        expect(slider.value).to.equal('65');
+        expect(slider.getAttribute('aria-valuetext')).to.equal('65%');
+
+        minimap.close();
+        expect(slider.getClientRects().length).to.equal(0);
+      }));
+
+      it('should zoom the diagram about the current canvas center', inject(function(minimap, canvas) {
+        minimap.open();
+        var slider = domQuery('input[type="range"]', minimap._parent),
+            previous = canvas.viewbox();
+
+        slider.value = '137';
+        slider.dispatchEvent(new Event('input'));
+
+        var current = canvas.viewbox();
+        expect(current.scale).to.equal(1.37);
+        expect(current.x + current.width / 2).to.be.closeTo(previous.x + previous.width / 2, 0.01);
+        expect(current.y + current.height / 2).to.be.closeTo(previous.y + previous.height / 2, 0.01);
+        expect(slider.getAttribute('aria-valuetext')).to.equal('137%');
+      }));
+
+      it('should track diagram zoom set by other controls', inject(function(minimap, canvas) {
+        minimap.open();
+        var slider = domQuery('input[type="range"]', minimap._parent);
+
+        canvas.zoom(2.45);
+
+        expect(slider.value).to.equal('245');
+        expect(slider.getAttribute('aria-valuetext')).to.equal('245%');
+        expect(slider.nextElementSibling.textContent).to.equal('245%');
+      }));
+
+    });
+
+  });
+
+
   describe('toggle', function() {
 
     describe('closed', function() {
